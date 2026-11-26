@@ -30,31 +30,55 @@
   const lockScroll = (on) => { if (lenis) (on ? lenis.stop() : lenis.start()); };
 
   /* ── Loader ─────────────────────────────────────────────────────────────
-     Shown once per browser session. The counter eases to 100 over a minimum
-     of ~1.5 s and waits for the window load event before finishing. */
+     Shown once per browser session. The counter eases from 1 to 100 over
+     ~3.5 s, waits for the window load event, and then prompts the user to
+     click once anywhere on the screen before revealing the portfolio. */
   const readyHandlers = [];
   const whenReady = (fn) => (html.classList.contains('is-ready') && !html.classList.contains('has-loader') ? fn() : readyHandlers.push(fn));
   const fireReady = () => { html.classList.add('is-ready'); readyHandlers.splice(0).forEach((fn) => fn()); };
 
   (function loader() {
+    if (window.__loaderFailsafe) { clearTimeout(window.__loaderFailsafe); window.__loaderFailsafe = null; }
     const el = $('#loader');
     if (!el || !html.classList.contains('has-loader')) { fireReady(); return; }
 
-    const count = $('#loaderCount'), bar = $('#loaderBar');
-    const MIN_MS = 1500;
+    el.classList.add('is-active');
+    const count = $('#loaderCount'), bar = $('#loaderBar'), status = $('#loaderStatus');
+    const DURATION_MS = 3500;
     const ease = (t) => 1 - Math.pow(1 - t, 3);
     let loaded = document.readyState === 'complete';
+    let finished = false;
     window.addEventListener('load', () => { loaded = true; });
     lockScroll(true);
 
     const t0 = performance.now();
     (function tick(now) {
-      const p = clamp((now - t0) / MIN_MS, 0, 1);
-      const value = Math.min(ease(p) * 100, loaded ? 100 : 92);
-      count.textContent = pad(Math.round(value), 3);
+      const p = clamp((now - t0) / DURATION_MS, 0, 1);
+      const value = 1 + Math.min(ease(p) * 99, loaded ? 99 : 91);
+      const rounded = Math.round(value);
+      count.textContent = String(rounded);
       bar.style.transform = `scaleX(${value / 100})`;
-      if (value < 100) { requestAnimationFrame(tick); return; }
-      setTimeout(finish, 250);
+      if (rounded < 100 || !loaded) { requestAnimationFrame(tick); return; }
+
+      count.textContent = '100';
+      bar.style.transform = 'scaleX(1)';
+      if (status) status.textContent = 'Ready';
+      el.classList.add('is-complete');
+
+      const onEnter = () => {
+        if (finished) return;
+        finished = true;
+        window.removeEventListener('keydown', onKey);
+        finish();
+      };
+      const onKey = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onEnter();
+        }
+      };
+      el.addEventListener('click', onEnter, { once: true });
+      window.addEventListener('keydown', onKey);
     })(t0);
 
     function finish() {
@@ -204,9 +228,54 @@
     }, { passive: true });
   })();
 
+  /* ── Hero stage parallax & hover depth ────────────────────────────────── */
+  (function heroStage() {
+    const stage = $('#home');
+    if (!stage || reduced.matches || !window.matchMedia('(hover: hover)').matches) return;
+
+    let mx = 0, my = 0, tx = 0, ty = 0;
+    let px = 50, py = 46, tpx = 50, tpy = 46;
+    let raf = 0, onScreen = true;
+
+    const frame = () => {
+      mx += (tx - mx) * 0.08;
+      my += (ty - my) * 0.08;
+      px += (tpx - px) * 0.1;
+      py += (tpy - py) * 0.1;
+      stage.style.setProperty('--mx', mx.toFixed(4));
+      stage.style.setProperty('--my', my.toFixed(4));
+      stage.style.setProperty('--px', `${px.toFixed(2)}%`);
+      stage.style.setProperty('--py', `${py.toFixed(2)}%`);
+      const settled =
+        Math.abs(tx - mx) < 0.002 && Math.abs(ty - my) < 0.002 &&
+        Math.abs(tpx - px) < 0.05 && Math.abs(tpy - py) < 0.05;
+      raf = !settled && onScreen ? requestAnimationFrame(frame) : 0;
+    };
+    const kick = () => { if (!raf && onScreen) raf = requestAnimationFrame(frame); };
+
+    stage.addEventListener('pointerenter', () => stage.classList.add('is-hovering'));
+    stage.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || !onScreen) return;
+      const r = stage.getBoundingClientRect();
+      const nx = clamp((e.clientX - r.left) / r.width, 0, 1);
+      const ny = clamp((e.clientY - r.top) / r.height, 0, 1);
+      tx = (nx - 0.5) * 2;
+      ty = (ny - 0.5) * 2;
+      tpx = nx * 100;
+      tpy = ny * 100;
+      kick();
+    }, { passive: true });
+    stage.addEventListener('pointerleave', () => {
+      stage.classList.remove('is-hovering');
+      tx = 0; ty = 0; tpx = 50; tpy = 46;
+      kick();
+    });
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) kick(); }).observe(stage);
+  })();
+
   /* ── Hero card tilt ───────────────────────────────────────────────────── */
   (function heroTilt() {
-    const card = $('#idCard'), hero = $('#home');
+    const card = $('#idCard'), hero = $('#intro') || $('#home');
     if (!card || !hero || reduced.matches || !window.matchMedia('(hover: hover)').matches) return;
 
     const MAX = 11;
@@ -228,32 +297,49 @@
     new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) kick(); }).observe(hero);
   })();
 
+  /* ── About panel cursor spotlight ─────────────────────────────────────── */
+  (function aboutSpotlight() {
+    const panel = $('#aboutPanel');
+    if (!panel || reduced.matches || !window.matchMedia('(hover: hover)').matches) return;
+    panel.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const r = panel.getBoundingClientRect();
+      panel.style.setProperty('--ax', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+      panel.style.setProperty('--ay', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+    }, { passive: true });
+  })();
+
   /* ── Lanyard badge physics ────────────────────────────────────────────── */
   (function lanyard() {
     const root = $('#lanyard'), swing = $('#lanyardSwing'), string = $('#lanyardString'), card = $('#lanyardCard'), about = $('#about');
     if (!root || !swing || !string || !card) return;
 
     const STRING_H = 58, MAX_ANGLE = 35, MAX_STRETCH = 120;
-    const RETURN = 0.11, DAMP = 0.955, ELASTIC = 0.14, STRETCH_DAMP = 0.9, STEP = 1000 / 60;
-    let angle = 0, vel = 0, stretch = 0, sVel = 0, dragging = false, lastDx = 0, raf = 0, last = 0, acc = 0;
+    const RETURN = 0.085, DAMP = 0.968, ELASTIC = 0.12, STRETCH_DAMP = 0.91, STEP = 1000 / 120;
+    let angle = 0, vel = 0, stretch = 0, sVel = 0, yaw = 0, yawVel = 0;
+    let hoverYaw = 0, dragging = false, lastDx = 0, raf = 0, last = 0, acc = 0;
 
     const render = () => {
       swing.style.transform = `rotate(${angle.toFixed(2)}deg)`;
       string.style.transform = `scaleY(${(1 + stretch / STRING_H).toFixed(3)})`;
-      card.style.transform = `translateY(${stretch.toFixed(2)}px)`;
+      card.style.transform = `translateY(${stretch.toFixed(2)}px) rotateY(${yaw.toFixed(2)}deg)`;
     };
-    const atRest = () => Math.abs(angle) < 0.02 && Math.abs(vel) < 0.02 && stretch < 0.1 && Math.abs(sVel) < 0.1;
+    const atRest = () =>
+      Math.abs(angle) < 0.02 && Math.abs(vel) < 0.02 &&
+      stretch < 0.1 && Math.abs(sVel) < 0.1 &&
+      Math.abs(yaw - hoverYaw) < 0.05 && Math.abs(yawVel) < 0.05;
     const physicsStep = () => {
       vel += -angle * RETURN; vel *= DAMP; angle += vel;
       sVel += -stretch * ELASTIC; sVel *= STRETCH_DAMP; stretch += sVel;
-      if (stretch < 0) { stretch = 0; sVel *= -0.5; }
+      yawVel += (hoverYaw - yaw) * 0.07; yawVel *= 0.91; yaw += yawVel;
+      if (stretch < 0) { stretch = 0; sVel *= -0.45; }
       if (Math.abs(angle) > MAX_ANGLE) { angle = Math.sign(angle) * MAX_ANGLE; vel *= 0.4; }
     };
     const loop = (now) => {
       acc += Math.min(now - last, 100); last = now;
       if (!dragging) {
         while (acc >= STEP) { physicsStep(); acc -= STEP; }
-        if (atRest()) { angle = vel = stretch = sVel = 0; render(); raf = 0; return; }
+        if (atRest()) { angle = vel = stretch = sVel = yawVel = 0; yaw = hoverYaw; render(); raf = 0; return; }
       } else acc = 0;
       render();
       raf = requestAnimationFrame(loop);
@@ -262,27 +348,37 @@
 
     root.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
-      dragging = true; vel = sVel = 0; lastDx = 0;
+      dragging = true; vel = sVel = yawVel = 0; lastDx = 0;
       root.classList.add('is-dragging');
       root.setPointerCapture(e.pointerId);
       start();
     });
     root.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
       const r = root.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - r.top;
+      const dx = e.clientX - (r.left + r.width / 2);
+      if (!dragging) {
+        if (e.pointerType !== 'touch' && !reduced.matches) {
+          hoverYaw = clamp((dx / (r.width / 2)) * 12, -12, 12);
+          start();
+        }
+        return;
+      }
+      const dy = e.clientY - r.top;
       angle = clamp(dx * 0.2, -MAX_ANGLE, MAX_ANGLE);
       stretch = dy > STRING_H ? Math.min((dy - STRING_H) * 0.75, MAX_STRETCH) : 0;
-      vel = (dx - lastDx) * 0.025; lastDx = dx;
+      vel = (dx - lastDx) * 0.022;
+      yaw = clamp(vel * 16, -24, 24);
+      lastDx = dx;
     });
-    const release = () => { dragging = false; root.classList.remove('is-dragging'); start(); };
+    const release = () => { dragging = false; hoverYaw = 0; root.classList.remove('is-dragging'); start(); };
     root.addEventListener('pointerup', release);
     root.addEventListener('pointercancel', release);
+    root.addEventListener('pointerleave', () => { if (!dragging) { hoverYaw = 0; start(); } });
 
     if (about && !reduced.matches && 'IntersectionObserver' in window) {
       const io = new IntersectionObserver(([e]) => {
         if (!e.isIntersecting) return;
-        io.disconnect(); angle = -22; vel = 0; start();
+        io.disconnect(); angle = -22; vel = 0; yaw = -14; start();
       }, { threshold: 0.4 });
       io.observe(about);
     }
@@ -303,6 +399,29 @@
 
     let api = null, kicked = false;
 
+    // 60fps hover tilt around the 3D lanyard canvas
+    if (!reduced.matches && window.matchMedia('(hover: hover)').matches) {
+      let lx = 0, ly = 0, tlx = 0, tly = 0, lRaf = 0;
+      const tiltLoop = () => {
+        lx += (tlx - lx) * 0.08;
+        ly += (tly - ly) * 0.08;
+        host.style.setProperty('--lx', lx.toFixed(4));
+        host.style.setProperty('--ly', ly.toFixed(4));
+        lRaf = (Math.abs(tlx - lx) > 0.002 || Math.abs(tly - ly) > 0.002)
+          ? requestAnimationFrame(tiltLoop)
+          : 0;
+      };
+      const kickTilt = () => { if (!lRaf) lRaf = requestAnimationFrame(tiltLoop); };
+      host.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const r = host.getBoundingClientRect();
+        tlx = clamp(((e.clientX - r.left) / r.width - 0.5) * 2, -1, 1);
+        tly = clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1);
+        kickTilt();
+      }, { passive: true });
+      host.addEventListener('pointerleave', () => { tlx = 0; tly = 0; kickTilt(); });
+    }
+
     function load() {
       const script = document.createElement('script');
       script.src = 'js/vendor/lanyard3d.min.js';
@@ -321,7 +440,7 @@
       document.head.appendChild(script);
     }
 
-    const maybeKick = () => { if (api && !kicked && visible) { kicked = true; api.kick(26); } };
+    const maybeKick = () => { if (api && !kicked && visible) { kicked = true; api.kick(16); } };
 
     let visible = false;
     const near = new IntersectionObserver(([e]) => {
@@ -332,43 +451,202 @@
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; maybeKick(); }, { threshold: 0.4 }).observe(about);
   })();
 
-  /* ── Project carousel ─────────────────────────────────────────────────────
-     Arrows, index list, keyboard (← →) and drag/swipe. Does not wrap. */
+  /* ── Project coverflow carousel ───────────────────────────────────────────
+     60fps curved-arc 3D vinyl coverflow: ping-pong autoplay, hover-to-focus,
+     arrows, index list, keyboard (← →) and drag/swipe. */
   (function carousel() {
     const root = $('#carousel'), track = $('#carTrack');
     if (!root || !track) return;
     const slides = $$('.slide', track);
     const prev = $('#carPrev'), next = $('#carNext'), current = $('#carCurrent'), live = $('#carLive');
     const listBtns = $$('#carList button');
-    let index = 0;
+    const eyebrow = $('#vinylEyebrow'), title = $('#vinylTitle'), desc = $('#vinylDesc'), stack = $('#vinylStack');
+    const playBtn = $('#vinylPlayBtn'), playLabel = $('#vinylPlayLabel');
 
-    function go(i, { announce = true } = {}) {
-      index = clamp(i, 0, slides.length - 1);
-      track.style.transform = `translateX(${-index * 100}%)`;
-      slides.forEach((s, k) => { s.inert = k !== index; s.setAttribute('aria-hidden', String(k !== index)); });
-      current.textContent = pad(index + 1);
-      prev.disabled = index === 0;
-      next.disabled = index === slides.length - 1;
-      listBtns.forEach((b, k) => b.setAttribute('aria-current', String(k === index)));
-      if (announce) live.textContent = `Project ${index + 1} of ${slides.length}: ${$('h3', slides[index]).textContent}`;
+    let index = 0;
+    let targetPos = 0;
+    let pos = 0;
+    let posRaf = 0;
+    let lastPosT = 0;
+    let playing = false;
+    let paused = false;
+    let onScreen = false;
+    let autoTimer = 0;
+    let switchLockUntil = 0;
+    const AUTO_MS = 4000;
+
+    function syncPlay() {
+      slides.forEach((s, k) => s.classList.toggle('is-playing', playing && k === index));
+      if (playBtn) playBtn.setAttribute('aria-pressed', String(playing));
+      if (playLabel) playLabel.textContent = playing ? 'Stop record' : 'Spin record';
     }
 
-    prev.addEventListener('click', () => go(index - 1));
-    next.addEventListener('click', () => go(index + 1));
+    function applyLayout(centerPos) {
+      const n = slides.length;
+      slides.forEach((s, k) => {
+        let off = (((k - centerPos) % n) + n) % n;
+        if (off > n / 2) off -= n;
+        s.style.setProperty('--offset', off.toFixed(4));
+        s.style.setProperty('--abs', Math.abs(off).toFixed(4));
+        s.style.setProperty('--z', String(Math.round(Math.abs(off) * 6)));
+      });
+    }
+
+    function posLoop(now) {
+      if (dragging) { posRaf = 0; return; }
+      const dt = Math.min((now - lastPosT) / 1000, 0.05);
+      lastPosT = now;
+      // Frame-rate-independent Lenis-style exponential glide (zero overshoot, silky at 60-144Hz)
+      const alpha = 1 - Math.exp(-6.5 * dt);
+      pos += (targetPos - pos) * alpha;
+      if (Math.abs(targetPos - pos) < 0.0008) {
+        pos = targetPos;
+        applyLayout(pos);
+        posRaf = 0;
+        return;
+      }
+      applyLayout(pos);
+      posRaf = requestAnimationFrame(posLoop);
+    }
+
+    function kickPos() {
+      if (reduced.matches) { pos = targetPos; applyLayout(pos); return; }
+      if (!posRaf) {
+        lastPosT = performance.now();
+        posRaf = requestAnimationFrame(posLoop);
+      }
+    }
+
+    function restartAuto() {
+      clearInterval(autoTimer);
+      autoTimer = 0;
+      if (reduced.matches || paused || playing || !onScreen) return;
+      autoTimer = setInterval(() => go(index + 1, { announce: false, step: 1 }), AUTO_MS);
+    }
+
+    function go(i, { announce = true, step = null } = {}) {
+      const n = slides.length;
+      const nextIndex = ((i % n) + n) % n;
+      if (nextIndex !== index) {
+        playing = false;
+        switchLockUntil = performance.now() + 420;
+      }
+      if (step !== null) {
+        targetPos += step;
+      } else {
+        // Shortest circular delta from current targetPos mod n
+        const curMod = ((targetPos % n) + n) % n;
+        let delta = nextIndex - curMod;
+        if (delta > n / 2) delta -= n;
+        if (delta < -n / 2) delta += n;
+        targetPos += delta;
+      }
+      index = nextIndex;
+
+      slides.forEach((s, k) => {
+        const active = k === index;
+        s.classList.toggle('is-active', active);
+        s.setAttribute('aria-hidden', String(!active));
+      });
+      const activeSlide = slides[index];
+      if (eyebrow) eyebrow.textContent = `NO. ${activeSlide.dataset.num || pad(index + 1)} — FEATURED`;
+      if (title) title.textContent = activeSlide.dataset.title || '';
+      if (desc) desc.textContent = activeSlide.dataset.desc || '';
+      if (stack) stack.textContent = activeSlide.dataset.stack || '';
+
+      current.textContent = pad(index + 1);
+      prev.disabled = false;
+      next.disabled = false;
+      listBtns.forEach((b, k) => b.setAttribute('aria-current', String(k === index)));
+      syncPlay();
+      kickPos();
+      restartAuto();
+      if (announce) live.textContent = `Project ${index + 1} of ${slides.length}: ${activeSlide.dataset.title || ''}`;
+    }
+
+    if (playBtn) {
+      playBtn.addEventListener('click', () => { playing = !playing; syncPlay(); restartAuto(); });
+    }
+
+    const projectsTitle = $('#projects-title');
+    if (projectsTitle) {
+      projectsTitle.style.cursor = 'pointer';
+      projectsTitle.addEventListener('click', () => go(index + 1, { step: 1 }));
+    }
+
+    let hoverTimer = 0;
+    slides.forEach((s, k) => {
+      s.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch' || dragging || k === index) return;
+        if (performance.now() < switchLockUntil) return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(() => {
+          if (!dragging && k !== index && performance.now() >= switchLockUntil) go(k);
+        }, 80);
+      });
+      s.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
+      s.addEventListener('click', () => {
+        if (dragging) return;
+        clearTimeout(hoverTimer);
+        if (k === index) go(index + 1, { step: 1 });
+        else go(k);
+      });
+    });
+
+    // Smooth 60fps lerp for hover tilt & stage drift
+    let hx = 0, hy = 0, thx = 0, thy = 0, hoverRaf = 0;
+    const hoverFrame = () => {
+      hx += (thx - hx) * 0.09;
+      hy += (thy - hy) * 0.09;
+      root.style.setProperty('--hover-x', hx.toFixed(4));
+      root.style.setProperty('--hover-y', hy.toFixed(4));
+      hoverRaf = (Math.abs(thx - hx) > 0.002 || Math.abs(thy - hy) > 0.002)
+        ? requestAnimationFrame(hoverFrame)
+        : 0;
+    };
+    const kickHover = () => { if (!hoverRaf && !reduced.matches) hoverRaf = requestAnimationFrame(hoverFrame); };
+
+    root.addEventListener('pointerenter', () => { paused = true; restartAuto(); });
+    root.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || dragging || reduced.matches) return;
+      const r = root.getBoundingClientRect();
+      thx = clamp(((e.clientX - r.left) / r.width - 0.5) * 2, -1, 1);
+      thy = clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1);
+      kickHover();
+    }, { passive: true });
+    root.addEventListener('pointerleave', () => {
+      paused = false;
+      clearTimeout(hoverTimer);
+      thx = 0; thy = 0;
+      kickHover();
+      restartAuto();
+    });
+    root.addEventListener('focusin', () => { paused = true; restartAuto(); });
+    root.addEventListener('focusout', () => { paused = false; restartAuto(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; restartAuto(); }, { threshold: 0.25 }).observe(root);
+    } else {
+      onScreen = true;
+    }
+
+    prev.addEventListener('click', () => go(index - 1, { step: -1 }));
+    next.addEventListener('click', () => go(index + 1, { step: 1 }));
     listBtns.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.slide))));
 
     const region = root.closest('[data-reveal]') || root;
     region.addEventListener('keydown', (e) => {
       if (e.target.closest('#carList') && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1, { step: -1 }); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1, { step: 1 }); }
     });
 
-    // Drag / swipe: the track follows the pointer, then snaps.
-    let startX = 0, startY = 0, dx = 0, tracking = false, dragging = false, width = 1, t0 = 0;
+    // Drag / swipe: coverflow follows the pointer along the circular 3D arc, then springs to nearest card.
+    let startX = 0, startY = 0, dx = 0, tracking = false, dragging = false, stepPx = 300, t0 = 0;
     root.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || e.target.closest('a, button')) return;
-      tracking = true; dragging = false; startX = e.clientX; startY = e.clientY; dx = 0; width = root.clientWidth; t0 = performance.now();
+      tracking = true; dragging = false; startX = e.clientX; startY = e.clientY; dx = 0;
+      stepPx = Math.max(200, Math.min(340, root.clientWidth * 0.32));
+      t0 = performance.now();
     });
     root.addEventListener('pointermove', (e) => {
       if (!tracking) return;
@@ -377,19 +655,22 @@
         if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - startY)) return;
         dragging = true; root.classList.add('is-dragging'); root.setPointerCapture(e.pointerId);
       }
-      const atEdge = (index === 0 && dx > 0) || (index === slides.length - 1 && dx < 0);
-      const shift = atEdge ? dx * 0.3 : dx;      // resistance at the ends
-      track.style.transform = `translateX(calc(${-index * 100}% + ${shift}px))`;
+      pos = targetPos - dx / stepPx;
+      applyLayout(pos);
     });
     const end = () => {
       if (!tracking) return;
       tracking = false;
       root.classList.remove('is-dragging');
       if (!dragging) return;
-      dragging = false;
-      const fast = Math.abs(dx) / Math.max(performance.now() - t0, 1) > 0.5;
-      if (Math.abs(dx) > width * 0.18 || (fast && Math.abs(dx) > 40)) go(index + (dx < 0 ? 1 : -1));
-      else go(index, { announce: false });
+      setTimeout(() => { dragging = false; }, 0);
+      const fast = Math.abs(dx) / Math.max(performance.now() - t0, 1) > 0.45;
+      if (Math.abs(dx) > stepPx * 0.28 || (fast && Math.abs(dx) > 36)) {
+        const dir = dx < 0 ? 1 : -1;
+        go(index + dir, { step: dir });
+      } else {
+        go(index, { announce: false, step: 0 });
+      }
     };
     root.addEventListener('pointerup', end);
     root.addEventListener('pointercancel', end);
@@ -416,6 +697,184 @@
       });
     });
     dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+  })();
+
+  /* ── Scroll snake milestone line ──────────────────────────────────────── */
+  (function milestoneSnake() {
+    const main = $('#main');
+    const host = $('#milestoneSnake');
+    const svg = $('#snakeSvg');
+    const track = $('#snakeTrack');
+    const line = $('#snakeLine');
+    const nodesGroup = $('#snakeNodes');
+    const head = $('#snakeHead');
+    if (!main || !host || !svg || !track || !line || !nodesGroup || !head) return;
+
+    const milestones = [
+      { id: '#home', label: '01 · HOME' },
+      { id: '#about', label: '02 · ABOUT' },
+      { id: '#projects', label: '03 · PROJECTS' },
+      { id: '#opensource', label: '04 · GITHUB' },
+      { id: '#contact', label: '05 · CONTACT' },
+    ].map((m) => ({ ...m, el: $(m.id) })).filter((m) => m.el);
+
+    if (milestones.length < 2) return;
+
+    const NS = 'http://www.w3.org/2000/svg';
+    let totalLen = 0;
+    let currentLen = 0;
+    let targetLen = 0;
+    let raf = 0;
+    let nodeData = [];
+
+    function findLengthAtY(path, targetY, maxLen) {
+      let lo = 0, hi = maxLen;
+      for (let i = 0; i < 18; i++) {
+        const mid = (lo + hi) * 0.5;
+        if (path.getPointAtLength(mid).y < targetY) lo = mid;
+        else hi = mid;
+      }
+      return (lo + hi) * 0.5;
+    }
+
+    function buildPath() {
+      const w = main.clientWidth;
+      const h = main.scrollHeight;
+      if (!w || !h) return;
+
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.style.width = `${w}px`;
+      svg.style.height = `${h}px`;
+
+      const mainTop = main.getBoundingClientRect().top + window.scrollY;
+      const narrow = w < 760;
+      const leftX = narrow ? Math.max(18, w * 0.06) : Math.max(28, w * 0.055);
+      const rightX = narrow ? Math.min(w - 18, w * 0.94) : Math.min(w - 28, w * 0.945);
+
+      const pts = milestones.map((m, idx) => {
+        const rect = m.el.getBoundingClientRect();
+        const yOffset = idx === 0 ? Math.min(rect.height * 0.72, 540) : Math.min(rect.height * 0.22, 140);
+        const y = clamp(rect.top + window.scrollY - mainTop + yOffset, 60, h - 40);
+        const isLeft = idx % 2 === 0;
+        return { x: isLeft ? leftX : rightX, y, isLeft, label: m.label };
+      });
+
+      // Build smooth S-curve weaving between milestones
+      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const dy = p1.y - p0.y;
+        const c1y = p0.y + dy * 0.48;
+        const c2y = p1.y - dy * 0.48;
+        d += ` C ${p0.x.toFixed(1)} ${c1y.toFixed(1)}, ${p1.x.toFixed(1)} ${c2y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+      }
+      // Tail extending cleanly into the footer
+      const last = pts[pts.length - 1];
+      const endY = Math.max(last.y + 40, h - 18);
+      const midY = (last.y + endY) * 0.5;
+      d += ` C ${last.x.toFixed(1)} ${midY.toFixed(1)}, ${(w * 0.5).toFixed(1)} ${midY.toFixed(1)}, ${(w * 0.5).toFixed(1)} ${endY.toFixed(1)}`;
+
+      track.setAttribute('d', d);
+      line.setAttribute('d', d);
+
+      totalLen = line.getTotalLength();
+      line.style.strokeDasharray = `${totalLen} ${totalLen}`;
+
+      nodesGroup.textContent = '';
+      nodeData = pts.map((p) => {
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'snake-node');
+
+        const ring = document.createElementNS(NS, 'circle');
+        ring.setAttribute('class', 'snake-node-ring');
+        ring.setAttribute('cx', p.x.toFixed(1));
+        ring.setAttribute('cy', p.y.toFixed(1));
+        ring.setAttribute('r', '9');
+
+        const dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('class', 'snake-node-dot');
+        dot.setAttribute('cx', p.x.toFixed(1));
+        dot.setAttribute('cy', p.y.toFixed(1));
+        dot.setAttribute('r', '4');
+
+        const txt = document.createElementNS(NS, 'text');
+        txt.setAttribute('class', 'snake-node-label');
+        txt.setAttribute('x', (p.isLeft ? p.x + 16 : p.x - 16).toFixed(1));
+        txt.setAttribute('y', (p.y + 3.5).toFixed(1));
+        txt.setAttribute('text-anchor', p.isLeft ? 'start' : 'end');
+        txt.textContent = p.label;
+
+        g.append(ring, dot, txt);
+        nodesGroup.appendChild(g);
+
+        return { g, len: findLengthAtY(line, p.y, totalLen) };
+      });
+
+      updateTarget();
+      if (reduced.matches) {
+        currentLen = totalLen;
+        render();
+      } else {
+        kick();
+      }
+    }
+
+    function updateTarget() {
+      if (!totalLen) return;
+      const mainTop = main.getBoundingClientRect().top + window.scrollY;
+      const focalY = window.scrollY + window.innerHeight * 0.48 - mainTop;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (window.scrollY <= 10) {
+        targetLen = 0;
+      } else if (maxScroll > 0 && window.scrollY >= maxScroll - 8) {
+        targetLen = totalLen;
+      } else {
+        targetLen = findLengthAtY(line, clamp(focalY, 0, main.scrollHeight), totalLen);
+      }
+    }
+
+    function render() {
+      const len = clamp(currentLen, 0, totalLen);
+      line.style.strokeDashoffset = `${(totalLen - len).toFixed(2)}`;
+      host.classList.toggle('is-active', len > 6);
+      const pt = line.getPointAtLength(len);
+      head.setAttribute('cx', pt.x.toFixed(2));
+      head.setAttribute('cy', pt.y.toFixed(2));
+      for (const n of nodeData) {
+        n.g.classList.toggle('is-reached', len >= n.len - 4);
+      }
+    }
+
+    function frame() {
+      currentLen += (targetLen - currentLen) * 0.14;
+      if (Math.abs(targetLen - currentLen) < 0.5) {
+        currentLen = targetLen;
+        render();
+        raf = 0;
+        return;
+      }
+      render();
+      raf = requestAnimationFrame(frame);
+    }
+
+    const kick = () => { if (!raf && !reduced.matches) raf = requestAnimationFrame(frame); };
+
+    window.addEventListener('scroll', () => {
+      updateTarget();
+      if (reduced.matches) { currentLen = targetLen; render(); }
+      else kick();
+    }, { passive: true });
+
+    let resizeTimer = 0;
+    const scheduleRebuild = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(buildPath, 120);
+    };
+    window.addEventListener('resize', scheduleRebuild, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(scheduleRebuild).observe(main);
+
+    whenReady(() => setTimeout(buildPath, 80));
   })();
 
   /* ── Avatar fallback ──────────────────────────────────────────────────────

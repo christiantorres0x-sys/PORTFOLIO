@@ -29,4 +29,4 @@ assets/images/projects    project GIFs + *-poster.jpg (shown when reduced motion
 - `assets/images/avatar.png` — your portrait (a "C" monogram shows until then)
 - `assets/cv.pdf` — the file behind "Download CV"
 - Live Demo buttons (index.html, project slides): add `href="…" target="_blank" rel="noopener"` and delete `aria-disabled="true"`
-- `christian@dev.ph` and the LinkedIn URL are the original placeholders — replace with your real ones
+- LinkedIn was removed (not on your CV). Live Demo links are still placeholders. The 11 smaller repos under "Open Source Projects" are original placeholders: replace them with your real ones
