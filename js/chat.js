@@ -13,13 +13,14 @@
 Your background:
 - I'm still a student: I build personal projects, join hackathons and small competitions (e.g. Hack4Gov), and I'm learning as I go. I don't claim professional or work experience
 - I'm exploring web development, Java applications, and mobile apps
-- My skills include: JavaScript, React, React Native, Java, MySQL, Firebase, HTML/CSS, Node.js, Python
+- My skills: Java, Kotlin, PHP, JavaScript, HTML, CSS, SQL; MySQL and phpMyAdmin; Android Studio, VS Code, IntelliJ IDEA, Git/GitHub. I'm studying BS Computer Science at Ateneo de Zamboanga University (expected graduation 2028), Dean's Lister and University Scholar. Interests: web security, problem solving, chess
 - I'm interested in AI/ML, cloud, and building intuitive user experiences
 
 My key projects:
 1. Sari-Sari Store System — Java, MySQL, Swing — inventory & sales management
 2. Brick Breaker Game — Java game dev with physics and scoring
-3. Disaster Prep App — React Native + Firebase mobile app for disaster preparedness
+3. Disaster Prep App — academic Android app (Kotlin, Android Studio) for disaster preparedness
+3b. Veil of Ruin — 2D game made with Godot and GDScript
 4. Portfolio Website — the very site this chat is on
 5. Student System — CRUD web app
 6. Component Library, REST API Boilerplate, and more on GitHub
@@ -41,31 +42,35 @@ IMPORTANT RULES:
     { id: 'hi', keys: ['hi', 'hello', 'hey', 'yo', 'sup', 'kumusta', 'good morning', 'good evening'],
       a: "Hi! I'm Christian, a CS student in Zamboanga. Ask me about my projects, skills, hackathons, or how to reach me." },
     { id: 'about', keys: ['who', 'about', 'yourself', 'introduce', 'tell me about', 'background', 'student', 'study', 'school', 'university', 'course', 'ateneo'],
-      a: "I'm Christian, a Computer Science student at Ateneo de Zamboanga University in Zamboanga City. I learn by building: personal projects, hackathons and small competitions like Hack4Gov.",
+      a: "I'm Christian, a BS Computer Science student at Ateneo de Zamboanga University (expected graduation 2028), a Dean's Lister and University Scholar. I learn by building: personal projects, hackathons and small competitions like Hack4Gov.",
       links: [['About', '#about']] },
     { id: 'competitions', keys: ['hack4gov', 'hackathon', 'competition', 'contest', 'compete', 'award', 'won', 'win'],
       a: "I join hackathons and small competitions such as Hack4Gov. They're where I practice building something useful under a deadline, working with a team and presenting it." },
     { id: 'projects', keys: ['project', 'projects', 'built', 'build', 'work', 'portfolio', 'made', 'make', 'showcase'],
-      a: "Featured projects:\n• Sari-Sari Store System (Java, MySQL, Swing)\n• Brick Breaker (Java game)\n• Disaster Prep App (React Native + Firebase)\n\nThere are smaller ones too, like a Student System, Grade Calculator and this site.",
+      a: "Featured projects:\n• Sari-Sari Store System (Java, MySQL, Swing)\n• Brick Breaker (Java game)\n• Disaster Prep App (Kotlin, Android)\n• Veil of Ruin (2D game in Godot)\n\nSmaller ones are listed further down the page.",
       links: [['See projects', '#projects']] },
     { id: 'sari', keys: ['sari', 'store', 'inventory', 'sales'],
       a: "Sari-Sari Store System is a Java + MySQL + Swing desktop app for inventory and sales management: stock tracking, sales reports and a simple interface for a small store.", links: [['See projects', '#projects']] },
+    { id: 'veil', keys: ['veil', 'ruin', 'godot', 'gdscript'],
+      a: "Veil of Ruin is a 2D game I made with the Godot engine and GDScript: movement, player interactions, gameplay logic, and organized scenes, refined through lots of debugging and testing.", links: [['See projects', '#projects']] },
+    { id: 'cv', keys: ['cv', 'resume', 'résumé', 'education', 'coursework', 'dean', 'scholar', 'graduate', 'graduation'],
+      a: "I'm studying BS Computer Science at Ateneo de Zamboanga University (expected graduation 2028), a Dean's Lister and University Scholar. Coursework includes Data Structures and Algorithms, Automata Theory, Database Management, Web Development and Mobile App Development. You can download my CV below.", links: [['Download CV', 'assets/cv.pdf'], ['Contact', '#contact']] },
     { id: 'brick', keys: ['brick', 'breaker', 'game', 'games'],
-      a: "Brick Breaker is a classic arcade-style Java game with physics, destructible bricks, a scoring system and sound effects.", links: [['See projects', '#projects']] },
-    { id: 'disaster', keys: ['disaster', 'prep', 'mobile', 'react native', 'firebase', 'app'],
-      a: "Disaster Prep App is a React Native + Firebase mobile app with preparedness checklists, location alerts and resource guides.", links: [['See projects', '#projects']] },
+      a: "Brick Breaker is a 2D Java game with player control, ball movement, collision detection and brick destruction. I added the background music using Python.", links: [['See projects', '#projects']] },
+    { id: 'disaster', keys: ['disaster', 'prep', 'mobile', 'android', 'kotlin', 'app'],
+      a: "Disaster Prep App is an academic Android app built with Kotlin and Android Studio. It covers disaster preparedness and emergency information, with location-based features.", links: [['See projects', '#projects']] },
     { id: 'grade', keys: ['grade', 'calculator', 'student system', 'crud'],
       a: "Two student-focused tools: a Grade Calculator (weighted final grades with what-if scenarios) and a Student System (CRUD web app with search, filters and CSV export). Both are in the project list.", links: [['More projects', '#opensource']] },
-    { id: 'skills', keys: ['skill', 'skills', 'tech', 'stack', 'language', 'languages', 'know', 'tools', 'framework', 'javascript', 'java', 'python', 'react', 'mysql', 'php', 'node'],
-      a: "What I work with: JavaScript, React, React Native, Java, MySQL, Firebase, HTML/CSS, Node.js and Python. I'm still learning and widening that list as I build more.", links: [['About', '#about']] },
+    { id: 'skills', keys: ['skill', 'skills', 'tech', 'stack', 'language', 'languages', 'know', 'tools', 'framework', 'javascript', 'java', 'python', 'kotlin', 'mysql', 'php', 'sql', 'godot'],
+      a: "Programming: Java, Kotlin, PHP, JavaScript, HTML, CSS and SQL. Databases: MySQL and phpMyAdmin. Tools: Android Studio, VS Code, IntelliJ IDEA and Git/GitHub. I'm still learning and widening that list.", links: [['About', '#about']] },
     { id: 'experience', keys: ['experience', 'job', 'intern', 'internship', 'professional', 'employed', 'years', 'senior', 'hire', 'hiring', 'available', 'freelance', 'opportunity', 'opportunities'],
       a: "I'm still a student, so no professional experience yet. What I can show is personal projects and competition work. I'm open to internships, collaborations and learning opportunities. Email me!", links: [['Contact', '#contact']] },
-    { id: 'interests', keys: ['interest', 'interests', 'passion', 'ai', 'ml', 'machine learning', 'cloud', 'love', 'like', 'hobby', 'hobbies', 'data'],
-      a: "I'm interested in building useful web and mobile apps, plus AI/ML, cloud and data analysis. I like projects that solve a real problem for real people." },
+    { id: 'interests', keys: ['interest', 'interests', 'passion', 'security', 'chess', 'love', 'like', 'hobby', 'hobbies', 'data'],
+      a: "I'm into web security, programming and problem solving, and I play chess. I like building web and mobile apps that solve real problems." },
     { id: 'location', keys: ['where', 'location', 'live', 'from', 'zamboanga', 'philippines', 'city', 'based'],
       a: "I'm based in Zamboanga City, Philippines." },
     { id: 'contact', keys: ['contact', 'email', 'reach', 'message', 'linkedin', 'github', 'connect', 'collaborate', 'collab', 'talk'],
-      a: "The best way to reach me is the Contact section: email or LinkedIn. I reply to collaboration ideas, internship leads and questions about my projects.", links: [['Contact', '#contact']] },
+      a: "The best way to reach me is email (christian.torres0x@gmail.com) or the Contact section, where you can also download my CV. I reply to collaboration ideas, internship leads and questions about my projects.", links: [['Contact', '#contact']] },
     { id: 'thanks', keys: ['thanks', 'thank you', 'salamat', 'ty', 'appreciate'],
       a: "You're welcome! Anything else you'd like to know?" },
     { id: 'bye', keys: ['bye', 'goodbye', 'see you', 'later'],
@@ -123,6 +128,7 @@ IMPORTANT RULES:
       const row = document.createElement('div'); row.style.marginTop = '8px';
       links.forEach(([label, href], i) => {
         const a = document.createElement('a'); a.href = href; a.textContent = `${label} →`;
+        if (!href.startsWith('#')) { a.target = '_blank'; a.rel = 'noopener'; }
         a.addEventListener('click', () => setOpen(false));
         if (i) row.append(' · ');
         row.append(a);

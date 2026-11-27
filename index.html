@@ -14,7 +14,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,300&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,300&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
   <script>
     /* Runs before first paint: theme (saved choice, default dark), loader and ready flags. */
@@ -28,7 +28,7 @@
       try { seen = sessionStorage.getItem('intro-seen') === '1'; } catch (e) {}
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       d.classList.add(!reduce && !seen ? 'has-loader' : 'is-ready');
-      setTimeout(function () { d.classList.add('is-ready'); }, 8000);   // failsafe
+      window.__loaderFailsafe = setTimeout(function () { d.classList.add('is-ready'); }, 8000);   // failsafe if main.js fails
     })();
   </script>
 </head>
@@ -38,8 +38,11 @@
 
   <div class="loader" id="loader" aria-hidden="true">
     <div class="loader-top"><span class="loader-mark">C</span><span>Christian — Portfolio</span></div>
-    <div class="loader-count" id="loaderCount">000</div>
-    <div class="loader-foot"><span>Loading</span><span class="loader-line"><i id="loaderBar"></i></span></div>
+    <div class="loader-center">
+      <div class="loader-count" id="loaderCount">1</div>
+      <div class="loader-prompt" id="loaderPrompt">Click anywhere to enter</div>
+    </div>
+    <div class="loader-foot"><span id="loaderStatus">Loading</span><span class="loader-line"><i id="loaderBar"></i></span></div>
   </div>
 
   <header class="site-header" id="siteHeader">
@@ -71,44 +74,59 @@
   </nav>
 
   <main id="main">
-    <!-- HERO -->
-    <section id="home" class="hero container" aria-label="Introduction">
-      <div class="hero-text">
-        <span class="badge">Computer Science Student</span>
-        <h1>Hi, I'm Christian</h1>
-        <div class="type-wrap" id="type" aria-hidden="true"></div>
-        <p class="hero-lead">
-          I build clean, responsive web interfaces and interactive applications
-          using modern frontend technologies and Java.
-        </p>
-        <div class="hero-actions">
-          <a href="#projects" class="btn btn-primary">View Projects</a>
-          <a href="assets/cv.pdf" download class="btn btn-outline">Download CV</a>
+    <div class="milestone-snake" id="milestoneSnake" aria-hidden="true">
+      <svg class="snake-svg" id="snakeSvg">
+        <defs>
+          <linearGradient id="snakeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.28" />
+            <stop offset="60%" stop-color="currentColor" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="currentColor" stop-opacity="1" />
+          </linearGradient>
+        </defs>
+        <path class="snake-track" id="snakeTrack" />
+        <path class="snake-line" id="snakeLine" />
+        <g class="snake-nodes" id="snakeNodes"></g>
+        <circle class="snake-head" id="snakeHead" r="6" />
+      </svg>
+    </div>
+
+    <!-- HERO STAGE (appears immediately after loader lifts) -->
+    <section id="home" class="hero-stage" aria-label="Introduction">
+      <div class="hero-spotlight" aria-hidden="true"></div>
+
+      <div class="hero-stage-center">
+        <h1 class="hero-wordmark" aria-label="Christian">
+          <span class="sr-only">Christian</span>
+          <span class="wordmark-letters" aria-hidden="true">
+            <span class="wordmark-char" style="--i:0">C</span><span class="wordmark-char" style="--i:1">H</span><span class="wordmark-char" style="--i:2">R</span><span class="wordmark-char" style="--i:3">I</span><span class="wordmark-char" style="--i:4">S</span><span class="wordmark-char" style="--i:5">T</span><span class="wordmark-char" style="--i:6">I</span><span class="wordmark-char" style="--i:7">A</span><span class="wordmark-char" style="--i:8">N</span>
+          </span>
+        </h1>
+
+        <div class="hero-silhouette-wrap">
+          <img
+            class="hero-silhouette"
+            src="assets/images/christian-silhouette.png"
+            alt="Side-profile silhouette of Christian"
+            width="896"
+            height="1200"
+            decoding="async"
+            fetchpriority="high"
+          />
         </div>
       </div>
 
-      <div class="hero-card" id="heroCard">
-        <div class="id-card keep-dark" id="idCard">
-          <div class="id-sidebar"><span>CS Student</span></div>
-          <div class="id-body">
-            <div class="id-punch"></div>
-            <div class="id-brand">⬡ Christian</div>
-            <div class="id-main">
-              <div class="id-photo">
-                <div class="avatar">
-                  <span class="avatar-fallback" aria-hidden="true">C</span>
-                  <img src="assets/images/avatar.png" alt="Portrait of Christian" data-avatar />
-                </div>
-              </div>
-              <div class="id-info">
-                <p class="id-name">Christian</p>
-                <p class="id-role">Computer Science Student</p>
-                <span class="id-pill">ID-2026-0001</span>
-              </div>
-            </div>
-            <div class="id-barcode" aria-hidden="true"></div>
-            <p class="id-email">christian@dev.ph</p>
-          </div>
+      <div class="hero-stage-bar container">
+        <div class="hero-stage-meta">
+          <span class="badge">Computer Science Student</span>
+          <div class="type-wrap" id="type" aria-hidden="true"></div>
+        </div>
+        <div class="hero-stage-cta">
+          <a href="#projects" class="btn btn-primary">View Projects</a>
+          <a href="assets/cv.pdf" download class="btn btn-outline">Download CV</a>
+          <a href="#about" class="scroll-cue" aria-label="Scroll to about section">
+            <span>Scroll</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+          </a>
         </div>
       </div>
     </section>
@@ -116,31 +134,50 @@
     <!-- ABOUT -->
     <section id="about" class="section container" aria-labelledby="about-title">
       <div data-reveal>
-        <div class="status-chip">
-          <div>
-            <div class="who">@christian</div>
-            <div class="state">Online now</div>
-          </div>
-          <a href="#contact" class="chip-btn">Contact Me</a>
-        </div>
+        <div class="about-panel" id="aboutPanel">
+          <div class="about-content">
+            <div class="about-top">
+              <div>
+                <p class="about-eyebrow">PROFILE · ZAMBOANGA, PH</p>
+                <h2 class="about-title" id="about-title">About Me</h2>
+              </div>
+              <div class="status-chip">
+                <span class="status-dot" aria-hidden="true"></span>
+                <div>
+                  <div class="who">@christian</div>
+                  <div class="state">Online now</div>
+                </div>
+                <a href="#contact" class="chip-btn">Contact Me</a>
+              </div>
+            </div>
 
-        <div class="about-panel">
-          <div>
-            <h2 class="about-title" id="about-title">About Me</h2>
             <p class="about-text">
               I'm a Computer Science student in Zamboanga City who learns by building. I work on personal projects, join hackathons and
-              small competitions such as Hack4Gov, and I'm still growing my skills in web, Java and mobile development —
-              always looking for the next thing to build and learn from.
+              competitions such as Hack4Gov, and keep growing my craft across web, Java, and mobile development — always looking for the next challenge to learn from.
             </p>
 
             <div class="about-stats">
-              <div>
+              <div class="about-stat-card">
+                <span class="stat-kicker">EDUCATION</span>
                 <div class="stat-number">BSCS</div>
-                <div class="stat-label">Ateneo de Zamboanga</div>
+                <div class="stat-label">Ateneo de Zamboanga · Exp. 2028</div>
+                <div class="stat-note">Dean’s Lister · University Scholar</div>
               </div>
-              <div>
+              <div class="about-stat-card">
+                <span class="stat-kicker">COMPETITIONS</span>
                 <div class="stat-number">Hack4Gov</div>
-                <div class="stat-label">&amp; other competitions</div>
+                <div class="stat-label">CTF &amp; hackathon participant</div>
+                <div class="stat-note">Hands-on builder &amp; problem solver</div>
+              </div>
+            </div>
+
+            <div class="about-coursework">
+              <span class="coursework-label">COURSEWORK &amp; FOCUS</span>
+              <div class="coursework-pills">
+                <span class="course-pill">Data Structures &amp; Algorithms</span>
+                <span class="course-pill">Automata Theory</span>
+                <span class="course-pill">Database Management</span>
+                <span class="course-pill">Web &amp; Mobile Dev</span>
               </div>
             </div>
 
@@ -182,72 +219,168 @@
       </div>
 
       <div data-reveal>
-        <div class="showcase-bar">
-          <div class="counter" aria-hidden="true"><span id="carCurrent">01</span> <span class="total">/ 03</span></div>
-          <div class="carousel-controls">
-            <button class="icon-btn arrow" id="carPrev" type="button" aria-label="Previous project" disabled>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-            </button>
-            <button class="icon-btn arrow" id="carNext" type="button" aria-label="Next project">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </button>
+        <div class="vinyl-meta" id="vinylMeta">
+          <div class="vinyl-meta-head">
+            <div>
+              <p class="vinyl-eyebrow" id="vinylEyebrow">NO. 01 — FEATURED</p>
+              <h3 class="vinyl-title" id="vinylTitle">PAN CADA DIA</h3>
+            </div>
+            <div class="showcase-bar">
+              <div class="counter" aria-hidden="true"><span id="carCurrent">01</span> <span class="total">/ 06</span></div>
+              <div class="carousel-controls">
+                <button class="icon-btn arrow" id="carPrev" type="button" aria-label="Previous project">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                </button>
+                <button class="icon-btn arrow" id="carNext" type="button" aria-label="Next project">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+            </div>
           </div>
+
+          <dl class="vinyl-specs">
+            <div class="vinyl-spec-row">
+              <dt>SUMMARY</dt>
+              <dd id="vinylDesc">A web-based feeding program health monitoring system tracking child beneficiaries, attendance, BMI milestones, and nutritional reports.</dd>
+            </div>
+            <div class="vinyl-spec-row">
+              <dt>BUILT WITH</dt>
+              <dd id="vinylStack">PHP · MySQL · HTML/CSS · JS</dd>
+            </div>
+          </dl>
         </div>
 
-        <div class="carousel" id="carousel" role="region" aria-roledescription="carousel" aria-label="Featured projects" tabindex="0">
-          <div class="carousel-track" id="carTrack">
-            <article class="slide" role="group" aria-roledescription="slide" aria-label="1 of 3">
-              <div class="slide-media keep-dark">
-                <picture>
-                  <source media="(prefers-reduced-motion: reduce)" srcset="assets/images/projects/sari-sari-poster.jpg" />
-                  <img class="fit-contain" src="assets/images/projects/sari-sari.gif" width="1150" height="546" loading="lazy" decoding="async" draggable="false" alt="Sari-Sari Store System demo: dashboard with sales summary and calendar" />
-                </picture>
+        <div class="carousel coverflow" id="carousel" role="region" aria-roledescription="carousel" aria-label="Featured projects" tabindex="0" data-lenis-prevent>
+          <div class="coverflow-stage" id="carTrack">
+            <article class="slide cover-card folder-card" role="group" aria-roledescription="slide" aria-label="1 of 6"
+              data-num="01"
+              data-title="PAN CADA DIA"
+              data-stack="PHP · MySQL · HTML/CSS · JS"
+              data-desc="A web-based feeding program health monitoring system tracking child beneficiaries, attendance, BMI milestones, and nutritional reports."
+              data-about="Developed for the Center for Community Extension Services at Ateneo de Zamboanga University, PAN CADA DIA manages feeding site enrollments, daily attendance, Baseline/Midline/Endline BMI calculations using Asian BMI cut-offs, and visual health analytics reports.">
+              <div class="folder-back" aria-hidden="true"></div>
+              <div class="folder-sheets">
+                <figure class="folder-sheet"><img src="assets/images/projects/pan-cada-dia-1.jpg" loading="lazy" decoding="async" draggable="false" alt="PAN CADA DIA login screen with Ateneo de Zamboanga University branding" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/pan-cada-dia-2.png" loading="lazy" decoding="async" draggable="false" alt="PAN CADA DIA admin dashboard with quick actions and recent beneficiaries" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/pan-cada-dia-3.jpg" loading="lazy" decoding="async" draggable="false" alt="PAN CADA DIA beneficiary profile showing attendance and BMI health history" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/pan-cada-dia-4.jpg" loading="lazy" decoding="async" draggable="false" alt="PAN CADA DIA reports and analysis page with BMI category charts" /></figure>
               </div>
-              <div class="slide-body">
-                <h3>Sari-Sari Store System</h3>
-                <p>A comprehensive inventory and sales management system featuring stock tracking, sales reporting, and user-friendly interface.</p>
-                <div class="tags">
-                  <span class="tag">Java</span>
-                  <span class="tag">MySQL</span>
-                  <span class="tag">Swing</span>
-                </div>
-                <!-- To enable: add href="your-demo-url" target="_blank" rel="noopener" and delete aria-disabled -->
-                <a class="btn btn-primary" aria-disabled="true" title="Demo link not added yet">Live Demo ↗</a>
-              </div>
-            </article>
-
-            <article class="slide" role="group" aria-roledescription="slide" aria-label="2 of 3">
-              <div class="slide-media keep-dark">
-                <picture>
-                  <source media="(prefers-reduced-motion: reduce)" srcset="assets/images/projects/brick-breaker-poster.jpg" />
-                  <img class="fit-contain" src="assets/images/projects/brick-breaker.gif" width="750" height="858" loading="lazy" decoding="async" draggable="false" alt="Brick Breaker game demo: ball, paddle and rows of colored bricks" />
-                </picture>
-              </div>
-              <div class="slide-body">
-                <h3>Brick Breaker</h3>
-                <p>Classic arcade-style game with physics, destructible bricks, scoring system, and sound effects.</p>
-                <div class="tags">
-                  <span class="tag">Java</span>
-                  <span class="tag">Game Dev</span>
+              <div class="folder-front">
+                <div class="folder-front-top"><span>NO. 01</span><span>4 FILES</span></div>
+                <div class="folder-front-bottom">
+                  <span class="folder-name">PAN CADA DIA</span>
+                  <span class="folder-sub">PHP · MYSQL · JS</span>
                 </div>
               </div>
             </article>
 
-            <article class="slide" role="group" aria-roledescription="slide" aria-label="3 of 3">
-              <div class="slide-media keep-dark">
-                <picture>
-                  <source media="(prefers-reduced-motion: reduce)" srcset="assets/images/projects/disaster-app-poster.jpg" />
-                  <img src="assets/images/projects/disaster-app.gif" width="1152" height="648" loading="lazy" decoding="async" draggable="false" alt="Disaster Prep App demo: list of disaster types such as volcano, earthquake and typhoon" />
-                </picture>
+            <article class="slide cover-card folder-card" role="group" aria-roledescription="slide" aria-label="2 of 6"
+              data-num="02"
+              data-title="Focus Mode"
+              data-stack="React · TypeScript · Chrome Extension"
+              data-desc="A distraction-blocking browser extension with a Pomodoro timer, task tracker, website blocklist, and focus insights."
+              data-about="Built with React, TypeScript, and Vite as a Chrome Extension, Focus Mode combines a Pomodoro timer, automatic website blocking during active focus sessions, subject-tagged task management with daily goals, and a 7/30-day insights dashboard—all stored locally in the browser.">
+              <div class="folder-back" aria-hidden="true"></div>
+              <div class="folder-sheets">
+                <figure class="folder-sheet"><img src="assets/images/projects/focus-mode-1.jpg" loading="lazy" decoding="async" draggable="false" alt="Focus Mode overview dashboard with Pomodoro timer and today summary" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/focus-mode-2.jpg" loading="lazy" decoding="async" draggable="false" alt="Focus Mode website blocklist manager with domain toggles" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/focus-mode-3.png" loading="lazy" decoding="async" draggable="false" alt="Focus Mode tasks page with daily goal progress and to-do list" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/focus-mode-4.jpg" loading="lazy" decoding="async" draggable="false" alt="Focus Mode insights page with focus time chart and session history" /></figure>
               </div>
-              <div class="slide-body">
-                <h3>Disaster Prep App</h3>
-                <p>Mobile application for disaster preparedness including checklists, location alerts, and resource guides.</p>
-                <div class="tags">
-                  <span class="tag">React Native</span>
-                  <span class="tag">Firebase</span>
+              <div class="folder-front">
+                <div class="folder-front-top"><span>NO. 02</span><span>4 FILES</span></div>
+                <div class="folder-front-bottom">
+                  <span class="folder-name">Focus Mode</span>
+                  <span class="folder-sub">REACT · TS · EXTENSION</span>
                 </div>
-                <a class="btn btn-primary" aria-disabled="true" title="Demo link not added yet">Live Demo ↗</a>
+              </div>
+            </article>
+
+            <article class="slide cover-card folder-card" role="group" aria-roledescription="slide" aria-label="3 of 6"
+              data-num="03"
+              data-title="Sari-Sari Store System"
+              data-stack="Java · MySQL · Swing"
+              data-desc="A comprehensive inventory and sales management system featuring stock tracking, sales reporting, and user-friendly interface."
+              data-about="Built with Java Swing and MySQL, this desktop POS and inventory system helps small neighborhood sari-sari stores track daily sales, monitor stock levels in real time, log supplier restocks, and generate organized sales summaries through a clean calendar-based dashboard.">
+              <div class="folder-back" aria-hidden="true"></div>
+              <div class="folder-sheets">
+                <figure class="folder-sheet"><img src="assets/images/projects/sari-sari-poster.jpg" width="1150" height="546" loading="lazy" decoding="async" draggable="false" alt="Sari-Sari Store System dashboard with sales summary" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/sari-sari-2.jpg" width="1150" height="546" loading="lazy" decoding="async" draggable="false" alt="Sari-Sari Store System inventory management screen" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/sari-sari-3.jpg" width="1150" height="546" loading="lazy" decoding="async" draggable="false" alt="Sari-Sari Store System sales and point-of-sale view" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/sari-sari-4.jpg" width="1150" height="546" loading="lazy" decoding="async" draggable="false" alt="Sari-Sari Store System reporting screen" /></figure>
+              </div>
+              <div class="folder-front">
+                <div class="folder-front-top"><span>NO. 03</span><span>4 FILES</span></div>
+                <div class="folder-front-bottom">
+                  <span class="folder-name">Sari-Sari Store</span>
+                  <span class="folder-sub">JAVA · MYSQL · SWING</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="slide cover-card folder-card" role="group" aria-roledescription="slide" aria-label="4 of 6"
+              data-num="04"
+              data-title="Brick Breaker"
+              data-stack="Java · Game Dev"
+              data-desc="2D arcade game in Java with player control, ball movement, collision detection and brick destruction, plus background music added using Python."
+              data-about="A classic 2D arcade brick-breaker game built from scratch in Java. It features smooth paddle controls, physics-based ball deflection, multi-row brick collision detection, score tracking, and background music integration powered by Python.">
+              <div class="folder-back" aria-hidden="true"></div>
+              <div class="folder-sheets">
+                <figure class="folder-sheet"><img src="assets/images/projects/brick-breaker-poster.jpg" width="750" height="858" loading="lazy" decoding="async" draggable="false" alt="Brick Breaker game start screen with colored bricks" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/brick-breaker-2.jpg" width="750" height="858" loading="lazy" decoding="async" draggable="false" alt="Brick Breaker gameplay with ball and paddle" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/brick-breaker-3.jpg" width="750" height="858" loading="lazy" decoding="async" draggable="false" alt="Brick Breaker mid-level brick destruction" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/brick-breaker-4.jpg" width="750" height="858" loading="lazy" decoding="async" draggable="false" alt="Brick Breaker score and level progression" /></figure>
+              </div>
+              <div class="folder-front">
+                <div class="folder-front-top"><span>NO. 04</span><span>4 FILES</span></div>
+                <div class="folder-front-bottom">
+                  <span class="folder-name">Brick Breaker</span>
+                  <span class="folder-sub">JAVA · GAME DEV</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="slide cover-card folder-card" role="group" aria-roledescription="slide" aria-label="5 of 6"
+              data-num="05"
+              data-title="Disaster Prep App"
+              data-stack="Kotlin · Android Studio"
+              data-desc="Academic Android app for disaster preparedness and emergency information, with location-based features and emergency information management."
+              data-about="An academic Android application developed in Kotlin with Android Studio to help users prepare for natural disasters such as typhoons, earthquakes, and volcanic eruptions. Includes categorized survival guides, emergency hotlines, and location-aware safety information.">
+              <div class="folder-back" aria-hidden="true"></div>
+              <div class="folder-sheets">
+                <figure class="folder-sheet"><img src="assets/images/projects/disaster-app-poster.jpg" width="1152" height="648" loading="lazy" decoding="async" draggable="false" alt="Disaster Prep App home screen with disaster categories" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/disaster-app-2.jpg" width="1152" height="648" loading="lazy" decoding="async" draggable="false" alt="Disaster Prep App preparedness checklist view" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/disaster-app-3.jpg" width="1152" height="648" loading="lazy" decoding="async" draggable="false" alt="Disaster Prep App emergency information screen" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/disaster-app-4.jpg" width="1152" height="648" loading="lazy" decoding="async" draggable="false" alt="Disaster Prep App location-based alert view" /></figure>
+              </div>
+              <div class="folder-front">
+                <div class="folder-front-top"><span>NO. 05</span><span>4 FILES</span></div>
+                <div class="folder-front-bottom">
+                  <span class="folder-name">Disaster Prep App</span>
+                  <span class="folder-sub">KOTLIN · ANDROID STUDIO</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="slide cover-card folder-card" role="group" aria-roledescription="slide" aria-label="6 of 6"
+              data-num="06"
+              data-title="CLICK"
+              data-stack="Flutter · Dart · SQLite"
+              data-desc="A mobile music and video streaming app supporting Jamendo audio and YouTube video playback, playlists, and an offline-capable library."
+              data-about="Built with Flutter, Dart, and SQLite, CLICK unifies Jamendo audio streaming and YouTube video playback in a sleek dark-themed mobile interface. Features trending discovery, a full Now Playing controller with shuffle/repeat, liked songs, custom playlists, and recently played history.">
+              <div class="folder-back" aria-hidden="true"></div>
+              <div class="folder-sheets">
+                <figure class="folder-sheet"><img src="assets/images/projects/click-1.jpg" loading="lazy" decoding="async" draggable="false" alt="CLICK home screen in Jamendo audio mode showing popular tracks" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/click-2.jpg" loading="lazy" decoding="async" draggable="false" alt="CLICK Now Playing screen with playback controls and progress bar" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/click-3.jpg" loading="lazy" decoding="async" draggable="false" alt="CLICK Library screen with Liked Songs, Playlists, and Recently Played" /></figure>
+                <figure class="folder-sheet"><img src="assets/images/projects/click-4.jpg" loading="lazy" decoding="async" draggable="false" alt="CLICK home screen in YouTube video mode showing trending music" /></figure>
+              </div>
+              <div class="folder-front">
+                <div class="folder-front-top"><span>NO. 06</span><span>4 FILES</span></div>
+                <div class="folder-front-bottom">
+                  <span class="folder-name">CLICK</span>
+                  <span class="folder-sub">FLUTTER · DART · SQLITE</span>
+                </div>
               </div>
             </article>
           </div>
@@ -255,9 +388,12 @@
         <p class="sr-only" id="carLive" aria-live="polite"></p>
 
         <ol class="project-list" id="carList">
-          <li><button type="button" data-slide="0" aria-current="true"><span class="num">01</span><span class="name">Sari-Sari Store System</span><span class="stack">Java · MySQL · Swing</span></button></li>
-          <li><button type="button" data-slide="1"><span class="num">02</span><span class="name">Brick Breaker</span><span class="stack">Java · Game Dev</span></button></li>
-          <li><button type="button" data-slide="2"><span class="num">03</span><span class="name">Disaster Prep App</span><span class="stack">React Native · Firebase</span></button></li>
+          <li><button type="button" data-slide="0" aria-current="true"><span class="num">01</span><span class="name">PAN CADA DIA</span><span class="stack">PHP · MySQL · HTML/CSS · JS</span></button></li>
+          <li><button type="button" data-slide="1"><span class="num">02</span><span class="name">Focus Mode</span><span class="stack">React · TypeScript · Chrome Extension</span></button></li>
+          <li><button type="button" data-slide="2"><span class="num">03</span><span class="name">Sari-Sari Store System</span><span class="stack">Java · MySQL · Swing</span></button></li>
+          <li><button type="button" data-slide="3"><span class="num">04</span><span class="name">Brick Breaker</span><span class="stack">Java · Game Dev</span></button></li>
+          <li><button type="button" data-slide="4"><span class="num">05</span><span class="name">Disaster Prep App</span><span class="stack">Kotlin · Android Studio</span></button></li>
+          <li><button type="button" data-slide="5"><span class="num">06</span><span class="name">CLICK</span><span class="stack">Flutter · Dart · SQLite</span></button></li>
         </ol>
       </div>
     </section>
@@ -442,14 +578,31 @@
         <h2 class="section-title" id="contact-title">Get In Touch</h2>
         <p class="section-subtitle">Let's connect! Feel free to reach out for opportunities or collaborations.</p>
         <div class="contact-actions">
-          <a href="mailto:christian@dev.ph" class="btn btn-primary">Email Me</a>
-          <a href="https://linkedin.com/in/christian" target="_blank" rel="noopener noreferrer" class="btn btn-outline">LinkedIn ↗</a>
+          <a href="mailto:christian.torres0x@gmail.com" class="btn btn-primary">Email Me</a>
+          <a href="assets/cv.pdf" download class="btn btn-outline">Download CV</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">© 2026 Christian — CS Student · Built with ♥&#xFE0E; in Zamboanga, PH</footer>
+
+  <!-- FLOATING SOCIAL DOCK (bottom-left, monochrome) -->
+  <!-- Replace the placeholder profile URLs below with your own handles -->
+  <nav class="social-dock" aria-label="Social links">
+    <a class="social-link" href="mailto:christian.torres0x@gmail.com" aria-label="Email Christian" title="Email">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+    </a>
+    <a class="social-link" href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+      <svg class="is-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.56 9.56 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+    </a>
+    <a class="social-link" href="https://instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <a class="social-link" href="https://linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+      <svg class="is-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM3.2 8.7h3.5V20H3.2V8.7zm5.6 0h3.35v1.55h.05c.47-.88 1.6-1.8 3.3-1.8 3.53 0 4.18 2.32 4.18 5.34V20h-3.5v-5.5c0-1.31-.02-3-1.83-3-1.83 0-2.11 1.43-2.11 2.9V20H8.8V8.7z"/></svg>
+    </a>
+  </nav>
 
   <!-- CHAT WIDGET -->
   <button class="chat-toggle" id="chatToggle" type="button" aria-label="Chat with Christian's AI twin" aria-expanded="false" aria-controls="chatWidget">
@@ -485,6 +638,37 @@
         <button class="chat-send" id="chatSend" type="button" aria-label="Send message">➤</button>
       </div>
       <div class="chat-hint" id="chatHint"><span id="chatMode">Quick answers about Christian</span> · <button type="button" class="chat-link" id="chatModeBtn">Use Gemini AI (optional)</button></div>
+    </div>
+  </div>
+
+  <div class="project-modal" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle" hidden>
+    <div class="project-modal-backdrop" data-pm-close></div>
+    <div class="project-modal-dialog" role="document" data-lenis-prevent>
+      <button class="icon-btn project-modal-close" id="pmClose" type="button" aria-label="Close project details">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+
+      <div class="project-modal-gallery" id="pmGallery">
+        <div class="project-modal-stage">
+          <img id="pmMainImg" src="" alt="" />
+          <button class="icon-btn project-modal-nav is-prev" id="pmPrev" type="button" aria-label="Previous image">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          </button>
+          <button class="icon-btn project-modal-nav is-next" id="pmNext" type="button" aria-label="Next image">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <span class="project-modal-count" id="pmCount">1 / 4</span>
+        </div>
+        <div class="project-modal-thumbs" id="pmThumbs" role="tablist" aria-label="Project screenshots"></div>
+      </div>
+
+      <div class="project-modal-body">
+        <p class="project-modal-eyebrow" id="pmEyebrow">NO. 01 — FEATURED PROJECT</p>
+        <h3 class="project-modal-title" id="pmTitle">Project Title</h3>
+        <div class="project-modal-tags" id="pmTags"></div>
+        <p class="project-modal-desc" id="pmDesc"></p>
+        <p class="project-modal-about" id="pmAbout"></p>
+      </div>
     </div>
   </div>
 
