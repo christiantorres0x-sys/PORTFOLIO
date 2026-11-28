@@ -22,8 +22,10 @@ My key projects:
 3. Disaster Prep App — academic Android app (Kotlin, Android Studio) for disaster preparedness
 3b. Veil of Ruin — 2D game made with Godot and GDScript
 4. Portfolio Website — the very site this chat is on
-5. Student System — CRUD web app
-6. Component Library, REST API Boilerplate, and more on GitHub
+5. Focus Mode — Chrome/Edge extension (React, TypeScript): Pomodoro timer, website blocker, study tasks and insights
+6. CLICK — Android music streaming client (Flutter, Dart)
+7. Pan Cada Dia — group project, feeding program health monitoring system (PHP, MySQL); I did the database and back end
+My public GitHub repos: PORTFOLIO, PAN-CADA-DIA, focus_mode, CLICK, gameahhgame (Veil of Ruin), oop (Brick Breaker)
 
 My personality:
 - Friendly, enthusiastic, and professional
@@ -41,13 +43,13 @@ IMPORTANT RULES:
   const KB = [
     { id: 'hi', keys: ['hi', 'hello', 'hey', 'yo', 'sup', 'kumusta', 'good morning', 'good evening'],
       a: "Hi! I'm Christian, a CS student in Zamboanga. Ask me about my projects, skills, hackathons, or how to reach me." },
-    { id: 'about', keys: ['who', 'about', 'yourself', 'introduce', 'tell me about', 'background', 'student', 'study', 'school', 'university', 'course', 'ateneo'],
+    { id: 'about', keys: ['who', 'yourself', 'introduce', 'about you', 'about yourself', 'background', 'student', 'study', 'school', 'university', 'course', 'ateneo'],
       a: "I'm Christian, a BS Computer Science student at Ateneo de Zamboanga University (expected graduation 2028), a Dean's Lister and University Scholar. I learn by building: personal projects, hackathons and small competitions like Hack4Gov.",
       links: [['About', '#about']] },
     { id: 'competitions', keys: ['hack4gov', 'hackathon', 'competition', 'contest', 'compete', 'award', 'won', 'win'],
       a: "I join hackathons and small competitions such as Hack4Gov. They're where I practice building something useful under a deadline, working with a team and presenting it." },
     { id: 'projects', keys: ['project', 'projects', 'built', 'build', 'work', 'portfolio', 'made', 'make', 'showcase'],
-      a: "Featured projects:\n• Sari-Sari Store System (Java, MySQL, Swing)\n• Brick Breaker (Java game)\n• Disaster Prep App (Kotlin, Android)\n• Veil of Ruin (2D game in Godot)\n\nSmaller ones are listed further down the page.",
+      a: "Featured projects:\n• Sari-Sari Store System (Java, MySQL, Swing)\n• Brick Breaker (Java game)\n• Disaster Prep App (Kotlin, Android)\n• Veil of Ruin (2D game in Godot)\n\nMy public GitHub repos (Focus Mode, CLICK, Pan Cada Dia and more) are listed further down the page.",
       links: [['See projects', '#projects']] },
     { id: 'sari', keys: ['sari', 'store', 'inventory', 'sales'],
       a: "Sari-Sari Store System is a Java + MySQL + Swing desktop app for inventory and sales management: stock tracking, sales reports and a simple interface for a small store.", links: [['See projects', '#projects']] },
@@ -59,9 +61,15 @@ IMPORTANT RULES:
       a: "Brick Breaker is a 2D Java game with player control, ball movement, collision detection and brick destruction. I added the background music using Python.", links: [['See projects', '#projects']] },
     { id: 'disaster', keys: ['disaster', 'prep', 'mobile', 'android', 'kotlin', 'app'],
       a: "Disaster Prep App is an academic Android app built with Kotlin and Android Studio. It covers disaster preparedness and emergency information, with location-based features.", links: [['See projects', '#projects']] },
-    { id: 'grade', keys: ['grade', 'calculator', 'student system', 'crud'],
-      a: "Two student-focused tools: a Grade Calculator (weighted final grades with what-if scenarios) and a Student System (CRUD web app with search, filters and CSV export). Both are in the project list.", links: [['More projects', '#opensource']] },
-    { id: 'skills', keys: ['skill', 'skills', 'tech', 'stack', 'language', 'languages', 'know', 'tools', 'framework', 'javascript', 'java', 'python', 'kotlin', 'mysql', 'php', 'sql', 'godot'],
+    { id: 'focus', keys: ['focus', 'pomodoro', 'extension', 'chrome', 'blocker', 'timer', 'typescript'],
+      a: "Focus Mode is a local-first Chrome and Edge extension for students: a Pomodoro timer, a website blocker that only works while you focus, study tasks, session history and insights. Built with React and TypeScript.", links: [['GitHub projects', '#opensource']] },
+    { id: 'click', keys: ['click', 'music', 'streaming', 'flutter', 'dart', 'spotify', 'youtube', 'jamendo'],
+      a: "CLICK is an Android music streaming client I'm building with Flutter and Dart. It plays music from Jamendo or YouTube, with a queue, playlists, liked songs and history.", links: [['GitHub projects', '#opensource']] },
+    { id: 'pan', keys: ['pan cada dia', 'pan', 'feeding', 'nutrition', 'beneficiaries', 'group project', 'team'],
+      a: "Pan Cada Dia is a group project: a feeding program health monitoring system for tracking child beneficiaries' health and nutrition, built with PHP and MySQL. I worked on the database and back end.", links: [['GitHub projects', '#opensource']] },
+    { id: 'github', keys: ['github', 'repo', 'repos', 'repository', 'repositories', 'open source', 'source code'],
+      a: "My public repos are PORTFOLIO, PAN-CADA-DIA, focus_mode, CLICK, gameahhgame (Veil of Ruin) and oop (Brick Breaker). Each card links straight to GitHub.", links: [['GitHub projects', '#opensource']] },
+    { id: 'skills', keys: ['skill', 'skills', 'tech', 'stack', 'language', 'languages', 'know', 'tools', 'framework', 'javascript', 'java', 'python', 'kotlin', 'mysql', 'php', 'sql', 'godot', 'react'],
       a: "Programming: Java, Kotlin, PHP, JavaScript, HTML, CSS and SQL. Databases: MySQL and phpMyAdmin. Tools: Android Studio, VS Code, IntelliJ IDEA and Git/GitHub. I'm still learning and widening that list.", links: [['About', '#about']] },
     { id: 'experience', keys: ['experience', 'job', 'intern', 'internship', 'professional', 'employed', 'years', 'senior', 'hire', 'hiring', 'available', 'freelance', 'opportunity', 'opportunities'],
       a: "I'm still a student, so no professional experience yet. What I can show is personal projects and competition work. I'm open to internships, collaborations and learning opportunities. Email me!", links: [['Contact', '#contact']] },

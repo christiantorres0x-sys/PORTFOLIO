@@ -1576,6 +1576,13 @@ html[data-theme='light'] .project-modal-stage {
 .repo-tag { display: inline-block; padding: 3px 10px; margin-bottom: 10px; border-radius: 999px; background: rgba(var(--ink), 0.1); border: 1px solid rgba(var(--ink), 0.22); font-size: 0.74rem; color: var(--accent); }
 .repo h3 { font-family: var(--font-display); font-size: 1.02rem; font-weight: 700; margin-bottom: 6px; color: var(--text-strong); }
 .repo p { color: var(--muted); font-size: 0.86rem; line-height: 1.55; }
+.repo-link { color: inherit; }
+.repo-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.repo-link:focus-visible { outline: none; }
+.repo:has(.repo-link:focus-visible) { outline: 2px solid rgb(var(--ink)); outline-offset: 3px; }
+.repo-slug { margin-left: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; opacity: 0.7; }
+.repo-slug .ext { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.os-more { display: flex; justify-content: center; margin-top: 28px; }
 .repo-meta { display: flex; align-items: center; gap: 16px; margin-top: 20px; font-size: 0.78rem; color: var(--muted); }
 .repo-meta span { display: inline-flex; align-items: center; gap: 6px; }
 .lang-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot, #888); filter: grayscale(1); }
