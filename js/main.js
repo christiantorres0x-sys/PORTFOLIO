@@ -1004,4 +1004,27 @@
     img.addEventListener('error', hide);
     if (img.complete && img.naturalWidth === 0) hide();
   });
+
+  /* ── Spotlight: wipe-the-glass ───────────────────────────────────────── */
+  (function spotlightGlass() {
+    const glass = $('#spGlass');
+    if (!glass || reduced.matches) return;
+    let raf = 0, x = 50, y = 50, tx = 50, ty = 50, big = false;
+    const step = () => {
+      raf = 0;
+      x += (tx - x) * 0.22; y += (ty - y) * 0.22;
+      glass.style.setProperty('--mx', x.toFixed(2) + '%');
+      glass.style.setProperty('--my', y.toFixed(2) + '%');
+      if (Math.abs(tx - x) > 0.05 || Math.abs(ty - y) > 0.05) raf = requestAnimationFrame(step);
+    };
+    const move = (e) => {
+      const r = glass.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width) * 100; ty = ((e.clientY - r.top) / r.height) * 100;
+      glass.style.setProperty('--r', '118px'); glass.classList.add('is-wiped');
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    glass.addEventListener('pointermove', move, { passive: true });
+    glass.addEventListener('pointerdown', move, { passive: true });
+    glass.addEventListener('pointerleave', () => { tx = 50; ty = 50; glass.style.setProperty('--r', '84px'); if (!raf) raf = requestAnimationFrame(step); });
+  })();
 })();
